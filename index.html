@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="fgodt — On-device audio and video apps for Android: AuriSift and VoxTrim.">
+    <title>fgodt — Audio &amp; Video Apps</title>
+    <style>
+        :root {
+            --bg: #F8FAFC;
+            --bg-elevated: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --text: #0F172A;
+            --text-secondary: #475569;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --border-strong: #CBD5E1;
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --primary-soft: #EFF6FF;
+            --teal: #0D9488;
+            --teal-hover: #0F766E;
+            --teal-soft: #F0FDFA;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+            --shadow-shot: 0 14px 30px -10px rgba(15, 23, 42, 0.22);
+            --header-bg: rgba(248, 250, 252, 0.84);
+            --hero-glow: radial-gradient(60% 70% at 50% 0%, rgba(37, 99, 235, 0.10) 0%, rgba(13, 148, 136, 0.06) 45%, transparent 100%);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-pill: 999px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #090E1A;
+                --bg-elevated: #111827;
+                --bg-subtle: #1E293B;
+                --text: #F1F5F9;
+                --text-secondary: #CBD5E1;
+                --muted: #94A3B8;
+                --border: #1E293B;
+                --border-strong: #334155;
+                --primary: #60A5FA;
+                --primary-hover: #3B82F6;
+                --primary-soft: rgba(59, 130, 246, 0.15);
+                --teal: #2DD4BF;
+                --teal-hover: #14B8A6;
+                --teal-soft: rgba(45, 212, 191, 0.14);
+                --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+                --shadow-md: 0 18px 40px -14px rgba(0, 0, 0, 0.6);
+                --shadow-shot: 0 18px 36px -10px rgba(0, 0, 0, 0.65);
+                --header-bg: rgba(9, 14, 26, 0.84);
+                --hero-glow: radial-gradient(60% 70% at 50% 0%, rgba(59, 130, 246, 0.16) 0%, rgba(20, 184, 166, 0.10) 45%, transparent 100%);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--header-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #2563EB, #0D9488);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-link {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color 0.15s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+        }
+
+        .lang-toggle {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+            font-family: inherit;
+        }
+
+        .lang-btn.active {
+            background: var(--bg-elevated);
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Main */
+        main {
+            flex: 1;
+        }
+
+        /* Hero */
+        .hero {
+            background: var(--hero-glow);
+            padding: 64px 0 40px;
+        }
+
+        .hero-inner {
+            text-align: center;
+            max-width: 740px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 16px;
+        }
+
+        .hero-desc {
+            font-size: 17px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 28px;
+        }
+
+        /* Quick App Dock in Hero */
+        .app-dock {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .dock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 8px 14px 8px 8px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .dock-pill:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-md);
+        }
+
+        .dock-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            object-fit: cover;
+        }
+
+        .dock-icon-placeholder {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dock-text {
+            text-align: left;
+            line-height: 1.25;
+        }
+
+        .dock-name {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .dock-sub {
+            display: block;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        /* Product Showcases */
+        .showcase-section {
+            padding: 20px 0 44px;
+        }
+
+        .showcase-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .showcase-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .showcase-card.aurisift::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1E3A8A, #2563EB, #38BDF8);
+        }
+
+        .showcase-card.voxtrim::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0F766E, #14B8A6, #2DD4BF);
+        }
+
+        .showcase-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .app-identity {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .app-icon-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            object-fit: cover;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(128, 128, 128, 0.16);
+            flex-shrink: 0;
+        }
+
+        .app-title-group {
+            min-width: 0;
+        }
+
+        .app-kicker {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .showcase-card.aurisift .app-kicker {
+            color: var(--primary);
+        }
+
+        .showcase-card.voxtrim .app-kicker {
+            color: var(--teal);
+        }
+
+        .app-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
+
+        .platform-chip {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
+        }
+
+        .app-tagline {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            max-width: 540px;
+        }
+
+        .app-cta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-play {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 18px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #FFFFFF;
+            box-shadow: var(--shadow-sm);
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .btn-play:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-play.teal {
+            background: #0D9488;
+        }
+
+        .btn-play.teal:hover {
+            background: #0F766E;
+        }
+
+        .privacy-link {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--muted);
+            padding: 8px 4px;
+            transition: color 0.15s ease;
+        }
+
+        .privacy-link:hover {
+            color: var(--text);
+            text-decoration: underline;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .feature-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+        .feature-box-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: var(--text);
+        }
+
+        .feature-box-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Screenshot Gallery */
+        .gallery-wrap {
+            position: relative;
+        }
+
+        .gallery-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .shot-strip {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(210px, 1fr);
+            gap: 14px;
+            overflow-x: auto;
+            padding: 4px 2px 12px;
+            scroll-snap-type: x proximity;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-strong) transparent;
+        }
+
+        .shot-strip.cols-3 {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            overflow-x: visible;
+            padding-bottom: 4px;
+        }
+
+        .shot-btn {
+            border: none;
+            background: transparent;
+            padding: 0;
+            cursor: zoom-in;
+            border-radius: 16px;
+            overflow: hidden;
+            scroll-snap-align: start;
+            box-shadow: var(--shadow-shot);
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: block;
+            width: 100%;
+        }
+
+        .shot-btn:hover {
+            transform: translateY(-4px);
+        }
+
+        .shot-btn img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 9 / 16;
+            object-fit: cover;
+            object-position: top;
+        }
+
+        /* Upcoming Video App Banner */
+        .upcoming-banner {
+            border: 1.5px dashed var(--border-strong);
+            border-radius: var(--radius-xl);
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .upcoming-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .upcoming-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .upcoming-left h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .upcoming-left p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--muted);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--teal);
+        }
+
+        /* Support Section */
+        .support-section {
+            padding: 12px 0 52px;
+        }
+
+        .support-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 28px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .support-copy h2 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .support-copy p {
+            font-size: 14.5px;
+            color: var(--text-secondary);
+        }
+
+        .support-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .email-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 10px;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .email-pill:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .copy-btn {
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        /* Footer */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            padding: 24px 0;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .footer-email:hover {
+            color: var(--text);
+            text-decoration: underline;
+        }
+
+        .notes-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            transition: color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .notes-tag:hover {
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(2, 6, 23, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox-img {
+            max-height: 88vh;
+            max-width: 90vw;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .lightbox-close,
+        .lightbox-nav {
+            position: fixed;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(15, 23, 42, 0.72);
+            color: #FFFFFF;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: background 0.15s ease;
+        }
+
+        .lightbox-close:hover,
+        .lightbox-nav:hover {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .lightbox-close {
+            top: 20px;
+            right: 20px;
+        }
+
+        .lightbox-prev {
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .lightbox-next {
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .feature-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .shot-strip.cols-3 {
+                grid-auto-flow: column;
+                grid-template-columns: none;
+                grid-auto-columns: minmax(220px, 72%);
+                overflow-x: auto;
+                padding-bottom: 12px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .hero {
+                padding: 44px 0 28px;
+            }
+            .showcase-card {
+                padding: 22px 18px;
+                border-radius: var(--radius-lg);
+            }
+            .app-icon-img {
+                width: 58px;
+                height: 58px;
+                border-radius: 14px;
+            }
+            .app-title {
+                font-size: 23px;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            .shot-strip {
+                grid-auto-columns: minmax(200px, 74%);
+            }
+            .upcoming-banner,
+            .support-card {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 22px 20px;
+            }
+            .support-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            .nav-link {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="./" class="brand" aria-label="fgodt home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 12h2l2-5 3 10 3-8 2 3h4"/>
+                    </svg>
+                </span>
+                <span>fgodt</span>
+            </a>
+            <nav class="header-nav">
+                <a href="#aurisift" class="nav-link">AuriSift</a>
+                <a href="#voxtrim" class="nav-link">VoxTrim</a>
+                <a href="#support" class="nav-link" data-i18n="nav.support">Support</a>
+                <div class="lang-toggle" role="group" aria-label="Language switcher">
+                    <button type="button" class="lang-btn" data-lang="en">EN</button>
+                    <button type="button" class="lang-btn" data-lang="zh">中文</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero-inner">
+                <div class="hero-badge" data-i18n="hero.badge">fgodt Official Apps</div>
+                <h1 data-i18n="hero.title">On-Device Audio &amp; Video Tools for Android</h1>
+                <p class="hero-desc" data-i18n="hero.desc">
+                    Fast, private media apps built to run locally on your device — no cloud uploads and no account required.
+                </p>
+                <div class="app-dock">
+                    <a class="dock-pill" href="#aurisift">
+                        <img class="dock-icon" src="assets/aurisift/icon.png" alt="AuriSift icon" width="34" height="34">
+                        <span class="dock-text">
+                            <span class="dock-name">AuriSift</span>
+                            <span class="dock-sub" data-i18n="aurisift.category">Audio Editor</span>
+                        </span>
+                    </a>
+                    <a class="dock-pill" href="#voxtrim">
+                        <img class="dock-icon" src="assets/voxtrim/icon.png" alt="VoxTrim icon" width="34" height="34">
+                        <span class="dock-text">
+                            <span class="dock-name">VoxTrim</span>
+                            <span class="dock-sub" data-i18n="voxtrim.category">Voice &amp; Transcription</span>
+                        </span>
+                    </a>
+                    <a class="dock-pill" href="#upcoming">
+                        <span class="dock-icon-placeholder" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <polygon points="10 9 15 12 10 15 10 9"/>
+                            </svg>
+                        </span>
+                        <span class="dock-text">
+                            <span class="dock-name" data-i18n="video.shortName">Video App</span>
+                            <span class="dock-sub" data-i18n="video.status">Coming Soon</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="apps" class="showcase-section">
+            <div class="container showcase-stack">
+
+                <!-- Showcase 1: AuriSift -->
+                <article id="aurisift" class="showcase-card aurisift">
+                    <div class="showcase-head">
+                        <div class="app-identity">
+                            <img class="app-icon-img" src="assets/aurisift/icon.png" alt="AuriSift app icon" width="72" height="72">
+                            <div class="app-title-group">
+                                <span class="app-kicker" data-i18n="aurisift.category">Audio Editor</span>
+                                <div class="app-title-row">
+                                    <h2 class="app-title">AuriSift</h2>
+                                    <span class="platform-chip">Android</span>
+                                </div>
+                                <p class="app-tagline" data-i18n="aurisift.desc">
+                                    Cut, extract audio from video, convert formats, and compress audio directly on your device.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="app-cta">
+                            <a class="btn-play" href="https://play.google.com/store/apps/details?id=com.fgodt.audiotools" target="_blank" rel="noopener noreferrer">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+                                <span data-i18n="common.googlePlay">Get on Google Play</span>
+                            </a>
+                            <a class="privacy-link" data-privacy="aurisift" href="audiotools/privacy-en.html" data-i18n="common.privacy">Privacy Policy</a>
+                        </div>
+                    </div>
+
+                    <div class="feature-grid">
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="aurisift.f1Title">Waveform Cut</div>
+                            <div class="feature-box-desc" data-i18n="aurisift.f1Desc">Keep or remove selections on a zoomable waveform with smooth fades.</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="aurisift.f2Title">Extract Audio</div>
+                            <div class="feature-box-desc" data-i18n="aurisift.f2Desc">Pick full video or a custom timeline range to pull clean audio tracks.</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="aurisift.f3Title">Format Convert</div>
+                            <div class="feature-box-desc" data-i18n="aurisift.f3Desc">Switch between common audio formats with customizable bitrate and quality.</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="aurisift.f4Title">Smart Compress</div>
+                            <div class="feature-box-desc" data-i18n="aurisift.f4Desc">Shrink audio to a target file size locally without uploading files.</div>
+                        </div>
+                    </div>
+
+                    <div class="gallery-wrap">
+                        <div class="gallery-label">
+                            <span data-i18n="common.screenshots">App Screenshots</span>
+                            <span data-i18n="common.tapZoom">Click any screenshot to zoom</span>
+                        </div>
+                        <div class="shot-strip" data-gallery="aurisift">
+                            <button type="button" class="shot-btn" data-src="assets/aurisift/shot-1.png" aria-label="AuriSift screenshot 1">
+                                <img src="assets/aurisift/shot-1.png" alt="AuriSift overview screen" loading="lazy">
+                            </button>
+                            <button type="button" class="shot-btn" data-src="assets/aurisift/shot-2.png" aria-label="AuriSift screenshot 2">
+                                <img src="assets/aurisift/shot-2.png" alt="AuriSift waveform audio cutter" loading="lazy">
+                            </button>
+                            <button type="button" class="shot-btn" data-src="assets/aurisift/shot-3.png" aria-label="AuriSift screenshot 3">
+                                <img src="assets/aurisift/shot-3.png" alt="AuriSift extract audio from video" loading="lazy">
+                            </button>
+                            <button type="button" class="shot-btn" data-src="assets/aurisift/shot-4.png" aria-label="AuriSift screenshot 4">
+                                <img src="assets/aurisift/shot-4.png" alt="AuriSift convert audio format" loading="lazy">
+                            </button>
+                            <button type="button" class="shot-btn" data-src="assets/aurisift/shot-5.png" aria-label="AuriSift screenshot 5">
+                                <img src="assets/aurisift/shot-5.png" alt="AuriSift compress audio size" loading="lazy">
+                            </button>
+                            <button type="button" class="shot-btn" data-src="assets/aurisift/shot-6.png" aria-label="AuriSift screenshot 6">
+                                <img src="assets/aurisift/shot-6.png" alt="AuriSift export and history" loading="lazy">
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Showcase 2: VoxTrim -->
+                <article id="voxtrim" class="showcase-card voxtrim">
+                    <div class="showcase-head">
+                        <div class="app-identity">
+                            <img class="app-icon-img" src="assets/voxtrim/icon.png" alt="VoxTrim app icon" width="72" height="72">
+                            <div class="app-title-group">
+                                <span class="app-kicker" data-i18n="voxtrim.category">Voice &amp; Transcription</span>
+                                <div class="app-title-row">
+                                    <h2 class="app-title">VoxTrim</h2>
+                                    <span class="platform-chip">Android</span>
+                                </div>
+                                <p class="app-tagline" data-i18n="voxtrim.desc">
+                                    Professional voice recording, on-device AI denoise, local Whisper transcription, and text-based audio editing.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="app-cta">
+                            <a class="btn-play teal" href="https://play.google.com/store/apps/details?id=com.fgodt.echostudio" target="_blank" rel="noopener noreferrer">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+                                <span data-i18n="common.googlePlay">Get on Google Play</span>
+                            </a>
+                            <a class="privacy-link" data-privacy="voxtrim" href="echostudio/privacy-en.html" data-i18n="common.privacy">Privacy Policy</a>
+                        </div>
+                    </div>
+
+                    <div class="feature-grid">
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="voxtrim.f1Title">AI Denoise &amp; Monitor</div>
+                            <div class="feature-box-desc" data-i18n="voxtrim.f1Desc">One-tap recording with on-device AI noise reduction and low-latency monitoring.</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="voxtrim.f2Title">Local Whisper AI</div>
+                            <div class="feature-box-desc" data-i18n="voxtrim.f2Desc">Offline speech-to-text transcription that keeps every recording private.</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="voxtrim.f3Title">Edit Through Text</div>
+                            <div class="feature-box-desc" data-i18n="voxtrim.f3Desc">Select transcript segments to trim audio cleanly without wrestling timelines.</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-box-title" data-i18n="voxtrim.f4Title">Lossless &amp; Subtitles</div>
+                            <div class="feature-box-desc" data-i18n="voxtrim.f4Desc">Export studio-quality WAV audio alongside synced .srt subtitle files.</div>
+                        </div>
+                    </div>
+
+                    <div class="gallery-wrap">
+                        <div class="gallery-label">
+                            <span data-i18n="common.screenshots">App Screenshots</span>
+                            <span data-i18n="common.tapZoom">Click any screenshot to zoom</span>
+                        </div>
+                        <div class="shot-strip cols-3" data-gallery="voxtrim">
+                            <button type="button" class="shot-btn" data-src="assets/voxtrim/shot-1.png" aria-label="VoxTrim screenshot 1">
+                                <img src="assets/voxtrim/shot-1.png" alt="VoxTrim recording and AI denoise" loading="lazy">
+                            </button>
+                            <button type="button" class="shot-btn" data-src="assets/voxtrim/shot-2.png" aria-label="VoxTrim screenshot 2">
+                                <img src="assets/voxtrim/shot-2.png" alt="VoxTrim edit audio through text" loading="lazy">
+                            </button>
+                            <button type="button" class="shot-btn" data-src="assets/voxtrim/shot-3.png" aria-label="VoxTrim screenshot 3">
+                                <img src="assets/voxtrim/shot-3.png" alt="VoxTrim export audio and subtitles" loading="lazy">
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Upcoming Video App -->
+                <article id="upcoming" class="upcoming-banner">
+                    <div class="upcoming-left">
+                        <div class="upcoming-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <polygon points="10 9 15 12 10 15 10 9"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 data-i18n="video.name">Upcoming Video App</h3>
+                            <p data-i18n="video.desc">A new on-device video tool built with the same focus on speed and privacy is currently in development.</p>
+                        </div>
+                    </div>
+                    <span class="status-badge">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        <span data-i18n="video.status">Coming Soon</span>
+                    </span>
+                </article>
+
+            </div>
+        </section>
+
+        <section id="support" class="support-section">
+            <div class="container">
+                <div class="support-card">
+                    <div class="support-copy">
+                        <h2 data-i18n="support.title">Support &amp; Contact</h2>
+                        <p data-i18n="support.desc">Questions, feedback, bug reports, or privacy inquiries? Reach us anytime via email.</p>
+                    </div>
+                    <div class="support-actions">
+                        <a class="email-pill" href="mailto:fgodtdev@gmail.com">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                            <span>fgodtdev@gmail.com</span>
+                        </a>
+                        <button type="button" class="copy-btn" id="copyEmailBtn" data-i18n="support.copy">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span data-i18n="footer.copyright">© 2026 fgodt. All rights reserved.</span>
+            <div class="footer-right">
+                <a class="footer-email" href="mailto:fgodtdev@gmail.com">fgodtdev@gmail.com</a>
+                <a class="notes-tag" href="notes.html">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    </svg>
+                    <span data-i18n="footer.notes">Notes</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Screenshot Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous">‹</button>
+        <img class="lightbox-img" id="lightboxImg" src="" alt="Screenshot preview">
+        <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next">›</button>
+    </div>
+
+    <script>
+        (function () {
+            const translations = {
+                en: {
+                    pageTitle: "fgodt — Audio & Video Apps",
+                    "nav.support": "Support",
+                    "hero.badge": "fgodt Official Apps",
+                    "hero.title": "On-Device Audio & Video Tools for Android",
+                    "hero.desc": "Fast, private media apps built to run locally on your device — no cloud uploads and no account required.",
+                    "aurisift.category": "Audio Editor",
+                    "aurisift.desc": "Cut, extract audio from video, convert formats, and compress audio directly on your device.",
+                    "aurisift.f1Title": "Waveform Cut",
+                    "aurisift.f1Desc": "Keep or remove selections on a zoomable waveform with smooth fades.",
+                    "aurisift.f2Title": "Extract Audio",
+                    "aurisift.f2Desc": "Pick full video or a custom timeline range to pull clean audio tracks.",
+                    "aurisift.f3Title": "Format Convert",
+                    "aurisift.f3Desc": "Switch between common audio formats with customizable bitrate and quality.",
+                    "aurisift.f4Title": "Smart Compress",
+                    "aurisift.f4Desc": "Shrink audio to a target file size locally without uploading files.",
+                    "voxtrim.category": "Voice & Transcription",
+                    "voxtrim.desc": "Professional voice recording, on-device AI denoise, local Whisper transcription, and text-based audio editing.",
+                    "voxtrim.f1Title": "AI Denoise & Monitor",
+                    "voxtrim.f1Desc": "One-tap recording with on-device AI noise reduction and low-latency monitoring.",
+                    "voxtrim.f2Title": "Local Whisper AI",
+                    "voxtrim.f2Desc": "Offline speech-to-text transcription that keeps every recording private.",
+                    "voxtrim.f3Title": "Edit Through Text",
+                    "voxtrim.f3Desc": "Select transcript segments to trim audio cleanly without wrestling timelines.",
+                    "voxtrim.f4Title": "Lossless & Subtitles",
+                    "voxtrim.f4Desc": "Export studio-quality WAV audio alongside synced .srt subtitle files.",
+                    "video.shortName": "Video App",
+                    "video.name": "Upcoming Video App",
+                    "video.desc": "A new on-device video tool built with the same focus on speed and privacy is currently in development.",
+                    "video.status": "Coming Soon",
+                    "common.googlePlay": "Get on Google Play",
+                    "common.privacy": "Privacy Policy",
+                    "common.screenshots": "App Screenshots",
+                    "common.tapZoom": "Click any screenshot to zoom",
+                    "support.title": "Support & Contact",
+                    "support.desc": "Questions, feedback, bug reports, or privacy inquiries? Reach us anytime via email.",
+                    "support.copy": "Copy",
+                    "support.copied": "Copied",
+                    "footer.copyright": "© 2026 fgodt. All rights reserved.",
+                    "footer.notes": "Notes"
+                },
+                zh: {
+                    pageTitle: "fgodt — 音视频应用官网",
+                    "nav.support": "支持",
+                    "hero.badge": "fgodt 应用官网",
+                    "hero.title": "专注本地处理的 Android 音视频工具",
+                    "hero.desc": "高效、注重隐私的音视频应用——核心处理在设备本地完成，无需注册账号，不上传媒体文件。",
+                    "aurisift.category": "音频编辑",
+                    "aurisift.desc": "在设备本地完成音频裁剪、视频提取音频、格式转换与体积压缩。",
+                    "aurisift.f1Title": "真实波形裁剪",
+                    "aurisift.f1Desc": "支持缩放波形精准选区，保留或删除片段，并可添加淡入淡出效果。",
+                    "aurisift.f2Title": "视频提取音频",
+                    "aurisift.f2Desc": "支持完整视频或时间轴任意选区，快速无损提取音频轨道。",
+                    "aurisift.f3Title": "音频格式转换",
+                    "aurisift.f3Desc": "支持常见音频格式互转，自由调节比特率与导出质量。",
+                    "aurisift.f4Title": "智能体积压缩",
+                    "aurisift.f4Desc": "按目标体积在本地快速压缩音频，无需上传云端服务器。",
+                    "voxtrim.category": "录音与转写",
+                    "voxtrim.desc": "专业级本地录音、端侧 AI 降噪、离线 Whisper 语音转文字与按文本剪辑音频。",
+                    "voxtrim.f1Title": "AI 降噪与低延迟监听",
+                    "voxtrim.f1Desc": "一键开启高音质录音，支持本地 AI 降噪与实时低延迟耳返监听。",
+                    "voxtrim.f2Title": "离线 Whisper 转写",
+                    "voxtrim.f2Desc": "端侧 AI 模型离线语音转文字，录音内容始终留在设备本地。",
+                    "voxtrim.f3Title": "通过文字剪辑音频",
+                    "voxtrim.f3Desc": "直接勾选转写文本段落即可完成裁剪，告别繁琐的时间轴微调。",
+                    "voxtrim.f4Title": "无损音频与字幕导出",
+                    "voxtrim.f4Desc": "支持导出无损 WAV 音频及同步的 .srt 字幕文件，随时分享。",
+                    "video.shortName": "视频产品",
+                    "video.name": "全新视频产品",
+                    "video.desc": "同样专注本地处理、高速与隐私保护的全新视频工具正在开发中，敬请期待。",
+                    "video.status": "即将推出",
+                    "common.googlePlay": "Google Play 下载",
+                    "common.privacy": "隐私政策",
+                    "common.screenshots": "应用截图预览",
+                    "common.tapZoom": "点击截图可放大查看",
+                    "support.title": "支持与联系",
+                    "support.desc": "如有使用问题、功能建议或隐私相关咨询，欢迎随时通过邮件联系我们。",
+                    "support.copy": "复制邮箱",
+                    "support.copied": "已复制",
+                    "footer.copyright": "© 2026 fgodt 保留所有权利。",
+                    "footer.notes": "技术笔记"
+                }
+            };
+
+            const privacyUrls = {
+                aurisift: {
+                    en: "audiotools/privacy-en.html",
+                    zh: "audiotools/privacy.html"
+                },
+                voxtrim: {
+                    en: "echostudio/privacy-en.html",
+                    zh: "echostudio/privacy.html"
+                }
+            };
+
+            let currentLang = "en";
+
+            function detectInitialLang() {
+                try {
+                    const saved = localStorage.getItem("fgodt-lang");
+                    if (saved === "en" || saved === "zh") return saved;
+                } catch (_) {}
+                const browserLang = (navigator.language || "").toLowerCase();
+                return browserLang.startsWith("zh") ? "zh" : "en";
+            }
+
+            function applyLang(lang) {
+                currentLang = lang;
+                const dict = translations[lang] || translations.en;
+                document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+                document.title = dict.pageTitle;
+
+                document.querySelectorAll("[data-i18n]").forEach(function (el) {
+                    const key = el.getAttribute("data-i18n");
+                    if (dict[key]) {
+                        el.textContent = dict[key];
+                    }
+                });
+
+                document.querySelectorAll("[data-privacy]").forEach(function (el) {
+                    const app = el.getAttribute("data-privacy");
+                    if (privacyUrls[app] && privacyUrls[app][lang]) {
+                        el.setAttribute("href", privacyUrls[app][lang]);
+                    }
+                });
+
+                document.querySelectorAll(".lang-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+                });
+
+                try {
+                    localStorage.setItem("fgodt-lang", lang);
+                } catch (_) {}
+            }
+
+            document.querySelectorAll(".lang-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    applyLang(btn.getAttribute("data-lang"));
+                });
+            });
+
+            // Copy email
+            const copyBtn = document.getElementById("copyEmailBtn");
+            if (copyBtn) {
+                let timer = null;
+                copyBtn.addEventListener("click", function () {
+                    const email = "fgodtdev@gmail.com";
+                    const showCopied = function () {
+                        copyBtn.textContent = translations[currentLang]["support.copied"];
+                        clearTimeout(timer);
+                        timer = setTimeout(function () {
+                            copyBtn.textContent = translations[currentLang]["support.copy"];
+                        }, 1800);
+                    };
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(email).then(showCopied).catch(showCopied);
+                    } else {
+                        const input = document.createElement("input");
+                        input.value = email;
+                        document.body.appendChild(input);
+                        input.select();
+                        document.execCommand("copy");
+                        document.body.removeChild(input);
+                        showCopied();
+                    }
+                });
+            }
+
+            // Lightbox for screenshots
+            const lightbox = document.getElementById("lightbox");
+            const lightboxImg = document.getElementById("lightboxImg");
+            const lightboxClose = document.getElementById("lightboxClose");
+            const lightboxPrev = document.getElementById("lightboxPrev");
+            const lightboxNext = document.getElementById("lightboxNext");
+            let activeList = [];
+            let activeIndex = 0;
+
+            function showLightbox(list, index) {
+                activeList = list;
+                activeIndex = index;
+                lightboxImg.src = activeList[activeIndex];
+                lightbox.classList.add("open");
+                document.body.style.overflow = "hidden";
+            }
+
+            function closeLightbox() {
+                lightbox.classList.remove("open");
+                document.body.style.overflow = "";
+            }
+
+            function stepLightbox(delta) {
+                if (!activeList.length) return;
+                activeIndex = (activeIndex + delta + activeList.length) % activeList.length;
+                lightboxImg.src = activeList[activeIndex];
+            }
+
+            document.querySelectorAll("[data-gallery]").forEach(function (gallery) {
+                const buttons = Array.from(gallery.querySelectorAll(".shot-btn"));
+                const srcs = buttons.map(function (b) { return b.getAttribute("data-src"); });
+                buttons.forEach(function (btn, idx) {
+                    btn.addEventListener("click", function () {
+                        showLightbox(srcs, idx);
+                    });
+                });
+            });
+
+            lightboxClose.addEventListener("click", closeLightbox);
+            lightboxPrev.addEventListener("click", function () { stepLightbox(-1); });
+            lightboxNext.addEventListener("click", function () { stepLightbox(1); });
+            lightbox.addEventListener("click", function (e) {
+                if (e.target === lightbox) closeLightbox();
+            });
+            document.addEventListener("keydown", function (e) {
+                if (!lightbox.classList.contains("open")) return;
+                if (e.key === "Escape") closeLightbox();
+                if (e.key === "ArrowLeft") stepLightbox(-1);
+                if (e.key === "ArrowRight") stepLightbox(1);
+            });
+
+            applyLang(detectInitialLang());
+        })();
+    </script>
+</body>
+</html>

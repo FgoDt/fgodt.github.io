@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Technical notes archive by fgodt.">
+    <title>Notes — fgodt</title>
+    <style>
+        :root {
+            --bg: #F8FAFC;
+            --bg-elevated: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --text: #0F172A;
+            --text-secondary: #475569;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --border-strong: #CBD5E1;
+            --primary: #2563EB;
+            --header-bg: rgba(248, 250, 252, 0.82);
+            --radius-md: 14px;
+            --radius-pill: 999px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0B1120;
+                --bg-elevated: #111827;
+                --bg-subtle: #1E293B;
+                --text: #F1F5F9;
+                --text-secondary: #CBD5E1;
+                --muted: #94A3B8;
+                --border: #1E293B;
+                --border-strong: #334155;
+                --primary: #60A5FA;
+                --header-bg: rgba(11, 17, 32, 0.82);
+                --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+        }
+
+        .lang-toggle {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .lang-btn.active {
+            background: var(--bg-elevated);
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+        }
+
+        main {
+            flex: 1;
+            padding: 48px 0 64px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .notes-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .note-item a:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .note-title {
+            font-size: 15.5px;
+            font-weight: 600;
+        }
+
+        .note-tag {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--bg-subtle);
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            white-space: nowrap;
+        }
+
+        .site-footer {
+            border-top: 1px solid var(--border);
+            padding: 20px 0;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 560px) {
+            .note-item a {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="./" class="back-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span data-i18n="back">Back to fgodt</span>
+            </a>
+            <div class="lang-toggle" role="group" aria-label="Language switcher">
+                <button type="button" class="lang-btn" data-lang="en">EN</button>
+                <button type="button" class="lang-btn" data-lang="zh">中文</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1 data-i18n="title">Technical Notes</h1>
+            <p class="subtitle" data-i18n="subtitle">Archived engineering notes on FFmpeg, audio/video, graphics, and Linux.</p>
+
+            <ul class="notes-list">
+                <li class="note-item">
+                    <a href="topic/clang_optimization_and_aarch64_asm.html">
+                        <span class="note-title">llvm 的优化引起的代码运行错误</span>
+                        <span class="note-tag">LLVM / AArch64</span>
+                    </a>
+                </li>
+                <li class="note-item">
+                    <a href="topic/emscript_ffmpeg.html">
+                        <span class="note-title">Emscripten 编译 FFmpeg 6.0 并调用</span>
+                        <span class="note-tag">FFmpeg / Wasm</span>
+                    </a>
+                </li>
+                <li class="note-item">
+                    <a href="topic/ndk_build_ffmpeg.html">
+                        <span class="note-title">NDK 编译 FFmpeg 最新版本的正确方式</span>
+                        <span class="note-tag">Android / FFmpeg</span>
+                    </a>
+                </li>
+                <li class="note-item">
+                    <a href="topic/opengles_copy_tex.html">
+                        <span class="note-title">OpenGL ES 2 纹理拷贝</span>
+                        <span class="note-tag">Graphics</span>
+                    </a>
+                </li>
+                <li class="note-item">
+                    <a href="topic/h264_cavlc.html">
+                        <span class="note-title">H.264 CAVLC 编码</span>
+                        <span class="note-tag">Video Codec</span>
+                    </a>
+                </li>
+                <li class="note-item">
+                    <a href="topic/irs-reverb.html">
+                        <span class="note-title">IRS 离散卷积笔记</span>
+                        <span class="note-tag">Audio DSP</span>
+                    </a>
+                </li>
+                <li class="note-item">
+                    <a href="topic/ubuntu_build_intel_i350_driver.html">
+                        <span class="note-title">Ubuntu 22.04 安装 Intel I350 网卡驱动</span>
+                        <span class="note-tag">Linux</span>
+                    </a>
+                </li>
+                <li class="note-item">
+                    <a href="topic/calculus_learning_one.html">
+                        <span class="note-title">微积分笔记</span>
+                        <span class="note-tag">Math</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span data-i18n="copyright">© 2026 fgodt. All rights reserved.</span>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const translations = {
+                en: {
+                    pageTitle: "Notes — fgodt",
+                    back: "Back to fgodt",
+                    title: "Technical Notes",
+                    subtitle: "Archived engineering notes on FFmpeg, audio/video, graphics, and Linux.",
+                    copyright: "© 2026 fgodt. All rights reserved."
+                },
+                zh: {
+                    pageTitle: "技术笔记 — fgodt",
+                    back: "返回 fgodt 首页",
+                    title: "技术笔记",
+                    subtitle: "关于 FFmpeg、音视频、图形学与 Linux 的历史笔记归档。",
+                    copyright: "© 2026 fgodt 保留所有权利。"
+                }
+            };
+
+            function detectInitialLang() {
+                try {
+                    const saved = localStorage.getItem("fgodt-lang");
+                    if (saved === "en" || saved === "zh") return saved;
+                } catch (_) {}
+                const browserLang = (navigator.language || "").toLowerCase();
+                return browserLang.startsWith("zh") ? "zh" : "en";
+            }
+
+            function applyLang(lang) {
+                const dict = translations[lang] || translations.en;
+                document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+                document.title = dict.pageTitle;
+
+                document.querySelectorAll("[data-i18n]").forEach(function (el) {
+                    const key = el.getAttribute("data-i18n");
+                    if (dict[key]) {
+                        el.textContent = dict[key];
+                    }
+                });
+
+                document.querySelectorAll(".lang-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+                });
+
+                try {
+                    localStorage.setItem("fgodt-lang", lang);
+                } catch (_) {}
+            }
+
+            document.querySelectorAll(".lang-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    applyLang(btn.getAttribute("data-lang"));
+                });
+            });
+
+            applyLang(detectInitialLang());
+        })();
+    </script>
+</body>
+</html>
